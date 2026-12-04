@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL & Базы данных — Premium Шпаргалки</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg-base: #030a16;
+    --bg-panel: #061225;
+    --text-main: #e2e8f0;
+    --text-muted: #8ba3c7;
+    --accent-cyan: #00f0ff;
+    --accent-blue: #3b82f6;
+    --accent-glow: rgba(0, 240, 255, 0.15);
+    --glass-bg: rgba(13, 27, 54, 0.4);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --code-bg: #02060d;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+  
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background-color: var(--bg-base);
+    color: var(--text-main);
+    line-height: 1.7;
+    overflow-x: hidden;
+    background-image: 
+      radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(59, 130, 246, 0.08) 0%, transparent 40%),
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* --- Header --- */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(3, 10, 22, 0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--glass-border);
+    transition: all 0.3s ease;
+  }
+  .header-inner {
+    max-width: 1300px; margin: 0 auto;
+    padding: 16px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    flex-wrap: wrap;
+  }
+  
+  /* Навигация сайтов */
+  .site-nav {
+    display: flex; gap: 8px;
+    background: rgba(0,0,0,0.3);
+    padding: 4px; border-radius: 30px;
+    border: 1px solid var(--glass-border);
+  }
+  .site-nav a {
+    color: var(--text-muted); text-decoration: none;
+    padding: 8px 16px; border-radius: 20px;
+    font-size: 0.85rem; font-weight: 600;
+    transition: all 0.3s;
+  }
+  .site-nav a.active {
+    background: var(--accent-cyan); color: #000;
+    box-shadow: 0 0 15px var(--accent-glow);
+  }
+  .site-nav a:hover:not(.active) {
+    color: var(--text-main);
+  }
+
+  /* Поиск */
+  .search-wrap {
+    flex: 1; max-width: 400px;
+    position: relative;
+  }
+  .search-wrap::before {
+    content: '🔍'; position: absolute; left: 16px; top: 50%;
+    transform: translateY(-50%); font-size: 1.1rem; opacity: 0.6;
+  }
+  #search {
+    width: 100%; padding: 10px 20px 10px 44px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 30px;
+    color: var(--text-main); font-size: 0.9rem; font-family: inherit;
+    outline: none; transition: all 0.3s;
+  }
+  #search:focus {
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 20px var(--accent-glow);
+    background: rgba(13, 27, 54, 0.8);
+  }
+
+  /* --- Layout --- */
+  .layout {
+    max-width: 1300px; margin: 0 auto;
+    display: grid; grid-template-columns: 280px 1fr;
+    gap: 40px; padding: 100px 24px 60px;
+  }
+
+  /* --- Sidebar --- */
+  nav.sidebar {
+    position: sticky; top: 100px;
+    align-self: start; max-height: calc(100vh - 120px);
+    overflow-y: auto;
+    padding-right: 10px;
+  }
+  nav.sidebar::-webkit-scrollbar { width: 4px; }
+  nav.sidebar::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 4px; }
+  
+  nav.sidebar h3 {
+    font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--accent-cyan); margin-bottom: 20px; padding-left: 14px;
+  }
+  nav.sidebar a {
+    display: block; color: var(--text-muted); text-decoration: none;
+    padding: 10px 16px; border-radius: 12px;
+    font-size: 0.85rem; font-weight: 500;
+    transition: all 0.3s; border-left: 2px solid transparent;
+    margin-bottom: 4px;
+  }
+  nav.sidebar a:hover, nav.sidebar a.active {
+    background: var(--glass-bg);
+    color: var(--text-main);
+    border-left-color: var(--accent-cyan);
+    transform: translateX(5px);
+  }
+
+  /* --- Main Content --- */
+  main { min-width: 0; }
+
+  .section {
+    background: var(--bg-panel);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 40px;
+    margin-bottom: 40px;
+    scroll-margin-top: 100px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    position: relative;
+    overflow: hidden;
+  }
+  .section::after {
+    content: ''; position: absolute; top: -50px; right: -50px;
+    width: 200px; height: 200px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,240,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .section h2 {
+    font-size: 1.5rem; font-weight: 600;
+    margin-bottom: 24px; padding-bottom: 16px;
+    border-bottom: 1px solid var(--glass-border);
+    color: #fff; display: flex; align-items: center; gap: 16px;
+  }
+  .section h2 .num {
+    background: linear-gradient(135deg, #0055ff, #00f0ff);
+    color: #fff; font-size: 0.9rem; font-weight: 700;
+    width: 36px; height: 36px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 15px rgba(0,240,255,0.4); flex-shrink: 0;
+  }
+
+  .explanation {
+    background: rgba(255,255,255,0.02);
+    border-left: 3px solid var(--accent-blue);
+    padding: 20px 24px; border-radius: 0 16px 16px 0;
+    margin-bottom: 30px;
+  }
+  .explanation p { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 10px; }
+  .explanation p:last-child { margin-bottom: 0; }
+  .explanation strong { color: var(--text-main); font-weight: 600; }
+
+  .table-wrap {
+    overflow-x: auto; margin: 20px 0;
+    border-radius: 16px; border: 1px solid var(--glass-border);
+    background: rgba(0,0,0,0.2);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 600px; }
+  th {
+    background: rgba(13, 27, 54, 0.8); color: var(--accent-cyan);
+    font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.75rem;
+    padding: 16px 20px; text-align: left; border-bottom: 1px solid var(--glass-border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 16px 20px; text-align: left;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    vertical-align: top; transition: background 0.2s;
+  }
+  tbody tr:hover td { background: rgba(0, 240, 255, 0.03); }
+  tr:last-child td { border-bottom: none; }
+
+  code {
+    background: var(--code-bg); padding: 4px 8px; border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.85em;
+    color: var(--accent-cyan); border: 1px solid rgba(0,240,255,0.2);
+    white-space: nowrap;
+  }
+  
+  .callout {
+    background: linear-gradient(90deg, rgba(0,240,255,0.1) 0%, transparent 100%);
+    border-left: 3px solid var(--accent-cyan);
+    padding: 16px 20px; border-radius: 8px; margin: 20px 0;
+    font-size: 0.9rem;
+  }
+
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px; padding: 16px;
+    overflow-x: auto; margin: 15px 0;
+  }
+  pre code {
+    background: none; border: none; padding: 0;
+    color: #e2e8f0; white-space: pre;
+  }
+  .kw { color: #ff7b72; font-weight: 600; }
+  .fn { color: #d2a8ff; }
+  .cm { color: var(--text-muted); font-style: italic; }
+
+  .no-results {
+    display: none; text-align: center; padding: 60px 20px;
+    background: var(--bg-panel); border-radius: 24px; border: 1px dashed var(--glass-border);
+  }
+  .no-results h3 { font-size: 1.5rem; color: #fff; margin-bottom: 10px; }
+  .no-results p { color: var(--text-muted); }
+
+  #toTop {
+    position: fixed; bottom: 30px; right: 30px;
+    background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+    color: #000; border: none; border-radius: 50%;
+    width: 50px; height: 50px; font-size: 1.5rem; font-weight: bold;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 20px rgba(0,240,255,0.4); opacity: 0; pointer-events: none;
+    transition: all 0.3s; z-index: 99;
+  }
+  #toTop.show { opacity: 1; pointer-events: auto; }
+  #toTop:hover { transform: translateY(-5px) scale(1.05); }
+
+  @media (max-width: 1024px) {
+    .layout { grid-template-columns: 1fr; }
+    nav.sidebar { display: none; }
+    .section { padding: 24px; }
+    .header-inner { justify-content: center; }
+    .site-nav { order: -1; width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="site-nav">
+      <a href="index.html" class="active">Шпаргалка</a>
+      <a href="trainer.html">Тренажер</a>
+    </div>
+    <div class="search-wrap">
+      <input type="text" id="search" placeholder="Быстрый поиск: JOIN, индекс, ACID...">
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar">
+    <h3>Оглавление</h3>
+    <div id="navLinks">
+      <a href="#s1" class="active">1. Основные запросы</a>
+      <a href="#s2">2. Ограничения</a>
+      <a href="#s3">3. Подзапросы</a>
+      <a href="#s4">4. Индексы</a>
+      <a href="#s5">5. Типы данных</a>
+      <a href="#s6">6. Ключи и связи</a>
+      <a href="#s7">7. Агрегация</a>
+      <a href="#s8">8. Оконные функции</a>
+      <a href="#s9">9. Нормализация</a>
+      <a href="#s10">10. Оптимизация</a>
+      <a href="#s11">11. Транзакции</a>
+      <a href="#s12">12. VIEW и триггеры</a>
+      <a href="#s13">13. JOIN визуально</a>
+      <a href="#s14">14. Частые ошибки</a>
+    </div>
+  </nav>
+
+  <main id="content-area">
+    <!-- 1 -->
+    <section class="section reveal" id="s1">
+      <h2><span class="num">1</span> Основные SQL-запросы</h2>
+      <div class="explanation">
+        <p><strong>Зачем это нужно:</strong> Это фундамент работы с базами данных. Любое взаимодействие с БД начинается с этих команд.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Тип</th><th>Команда</th><th>Описание</th></tr></thead>
+          <tbody>
+            <tr><td>DDL</td><td><code>CREATE</code></td><td>Создание объекта. <code>CREATE TABLE users (id INT);</code></td></tr>
+            <tr><td>DML</td><td><code>SELECT</code></td><td>Выборка данных. <code>SELECT * FROM users;</code></td></tr>
+            <tr><td>DCL</td><td><code>GRANT</code></td><td>Выдача прав. <code>GRANT SELECT ON users TO analyst;</code></td></tr>
+            <tr><td>TCL</td><td><code>COMMIT</code></td><td>Фиксация транзакции. <code>COMMIT;</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <!-- 2 -->
+    <section class="section reveal" id="s2">
+      <h2><span class="num">2</span> Ограничения (Constraints)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Ограничение</th><th>Суть</th></tr></thead>
+          <tbody>
+            <tr><td><code>PRIMARY KEY</code></td><td>Уникальный ID строки. Не может быть пустым.</td></tr>
+            <tr><td><code>FOREIGN KEY</code></td><td>Связь с другой таблицей.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <!-- 3 -->
+    <section class="section reveal" id="s4">
+      <h2><span class="num">4</span> Индексы</h2>
+      <div class="explanation">
+        <p><strong>Зачем это нужно:</strong> Для многократного ускорения поиска (SELECT). Без индекса база перечитывает всю таблицу от корки до корки.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Команда</th><th>Описание</th></tr></thead>
+          <tbody>
+            <tr><td><code>CREATE INDEX</code></td><td>Обычный индекс. <code>CREATE INDEX idx_name ON users(name);</code></td></tr>
+            <tr><td>Составной индекс</td><td>Работает по левому префиксу. <code>CREATE INDEX idx ON orders(user_id, date);</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <!-- 11 -->
+    <section class="section reveal" id="s11">
+      <h2><span class="num">11</span> Транзакции и ACID</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Свойство</th><th>Смысл</th></tr></thead>
+          <tbody>
+            <tr><td>Atomicity</td><td>Всё или ничего</td></tr>
+            <tr><td>Durability</td><td>Зафиксированное сохраняется при сбое</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <!-- 14 -->
+    <section class="section reveal" id="s14">
+      <h2><span class="num">14</span> Частые ошибки</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Ошибка</th><th>Как правильно</th></tr></thead>
+          <tbody>
+            <tr><td>Сравнение с NULL: <code>WHERE name = NULL</code></td><td><code>WHERE name IS NULL</code></td></tr>
+            <tr><td>Хранение денег в <code>FLOAT</code></td><td>Только <code>DECIMAL / NUMERIC</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<button id="toTop">↑</button>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Анимация
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(reveal => observer.observe(reveal));
+
+  // Поиск
+  const searchInput = document.getElementById('search');
+  const sections = document.querySelectorAll('.section');
+  searchInput.addEventListener('input', (e) => {
+    const query = e.target.value.toLowerCase().trim();
+    sections.forEach(sec => {
+      const isMatch = query === '' || sec.textContent.toLowerCase().includes(query);
+      sec.style.display = isMatch ? 'block' : 'none';
+    });
+  });
+
+  // Наверх
+  const toTopBtn = document.getElementById('toTop');
+  window.addEventListener('scroll', () => {
+    toTopBtn.classList.toggle('show', window.scrollY > 500);
+  });
+  toTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+});
+</script>
+</body>
+</html>

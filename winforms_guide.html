@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ru">
+	<head>
+		<meta charset="UTF-8">
+			<meta name="viewport" content="width=device-width, initial-scale=1.0">
+				<title>Windows Forms — Шпаргалка для ДЭ</title>
+				<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+					<style>
+						:root {
+						--bg-base: #0a0f1c;
+						--bg-sidebar: #0d1424;
+						--bg-card: #111a2e;
+						--bg-card-hover: #17223b;
+						--text-main: #e2e8f0;
+						--text-muted: #94a3b8;
+						--accent-cyan: #00e5ff;
+						--accent-cyan-hover: #33ebff;
+						--accent-cyan-bg: rgba(0, 229, 255, 0.1);
+						--border: #1e293b;
+						--border-light: #2a3a55;
+						--code-bg: #0b1120;
+						--code-keyword: #c084fc;
+						--code-string: #4ade80;
+						--code-class: #60a5fa;
+						--code-comment: #64748b;
+						}
+
+						* {
+						box-sizing: border-box;
+						margin: 0;
+						padding: 0;
+						}
+
+						body {
+						font-family: 'Inter', sans-serif;
+						background-color: var(--bg-base);
+						color: var(--text-main);
+						display: flex;
+						min-height: 100vh;
+						line-height: 1.6;
+						}
+
+						/* --- Боковое меню --- */
+						aside {
+						width: 280px;
+						background-color: var(--bg-sidebar);
+						border-right: 1px solid var(--border);
+						padding: 30px 20px;
+						display: flex;
+						flex-direction: column;
+						position: fixed;
+						height: 100vh;
+						overflow-y: auto;
+						}
+
+						.logo {
+						display: flex;
+						align-items: center;
+						gap: 10px;
+						font-size: 18px;
+						font-weight: 700;
+						margin-bottom: 30px;
+						color: var(--text-main);
+						}
+						.logo span {
+						background: var(--accent-cyan);
+						color: #000;
+						padding: 4px 8px;
+						border-radius: 6px;
+						font-size: 14px;
+						}
+
+						.nav-section {
+						font-size: 12px;
+						text-transform: uppercase;
+						letter-spacing: 1px;
+						color: var(--text-muted);
+						margin-bottom: 15px;
+						font-weight: 600;
+						}
+
+						.nav-links {
+						display: flex;
+						flex-direction: column;
+						gap: 5px;
+						}
+
+						.nav-links a {
+						text-decoration: none;
+						color: var(--text-muted);
+						padding: 10px 15px;
+						border-radius: 8px;
+						font-size: 14px;
+						font-weight: 500;
+						transition: all 0.2s;
+						cursor: pointer;
+						}
+
+						.nav-links a:hover {
+						background: var(--bg-card);
+						color: var(--text-main);
+						}
+
+						.nav-links a.active {
+						background: var(--accent-cyan-bg);
+						color: var(--accent-cyan);
+						font-weight: 600;
+						border-left: 3px solid var(--accent-cyan);
+						border-radius: 4px 8px 8px 4px;
+						}
+
+						/* --- Основной контент --- */
+						main {
+						flex: 1;
+						margin-left: 280px;
+						padding: 40px 60px;
+						max-width: 1000px;
+						}
+
+						/* Поиск сверху */
+						.top-bar {
+						display: flex;
+						justify-content: space-between;
+						align-items: center;
+						margin-bottom: 40px;
+						}
+						.search-box {
+						background: var(--bg-sidebar);
+						border: 1px solid var(--border);
+						padding: 10px 20px;
+						border-radius: 30px;
+						display: flex;
+						align-items: center;
+						gap: 10px;
+						width: 400px;
+						color: var(--text-muted);
+						}
+						.search-box input {
+						background: none;
+						border: none;
+						color: var(--text-main);
+						width: 100%;
+						outline: none;
+						font-family: 'Inter', sans-serif;
+						}
+						.top-actions a {
+						color: var(--text-muted);
+						text-decoration: none;
+						font-size: 14px;
+						transition: color 0.2s;
+						}
+						.top-actions a:hover { color: var(--accent-cyan); }
+
+						/* Контентные секции */
+						.content-section {
+						display: none; /* По умолчанию скрыто, включается через JS */
+						animation: fadeIn 0.3s ease;
+						}
+						.content-section.active {
+						display: block;
+						}
+						@keyframes fadeIn {
+						from { opacity: 0; transform: translateY(10px); }
+						to { opacity: 1; transform: translateY(0); }
+						}
+
+						.page-title {
+						font-size: 32px;
+						font-weight: 700;
+						margin-bottom: 30px;
+						display: flex;
+						align-items: center;
+						gap: 15px;
+						}
+						.page-title .num {
+						background: var(--accent-cyan-bg);
+						color: var(--accent-cyan);
+						width: 40px;
+						height: 40px;
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						border-radius: 10px;
+						font-size: 20px;
+						font-weight: 800;
+						flex-shrink: 0;
+						}
+
+						.info-card {
+						background: var(--bg-card);
+						border: 1px solid var(--border);
+						border-radius: 12px;
+						padding: 30px;
+						margin-bottom: 30px;
+						}
+						.info-card h2 {
+						font-size: 20px;
+						margin-bottom: 15px;
+						color: var(--accent-cyan);
+						}
+						.info-card p {
+						color: var(--text-muted);
+						margin-bottom: 15px;
+						font-size: 15px;
+						}
+						.info-card ul {
+						margin-left: 20px;
+						color: var(--text-muted);
+						}
+						.info-card li {
+						margin-bottom: 10px;
+						}
+						.info-card strong {
+						color: var(--text-main);
+						}
+
+						/* Таблица */
+						.data-table {
+						width: 100%;
+						border-collapse: collapse;
+						margin-top: 20px;
+						background: var(--bg-card);
+						border-radius: 12px;
+						overflow: hidden;
+						border: 1px solid var(--border);
+						}
+						.data-table th {
+						text-align: left;
+						padding: 15px 20px;
+						background: var(--bg-sidebar);
+						color: var(--text-muted);
+						font-size: 12px;
+						text-transform: uppercase;
+						letter-spacing: 1px;
+						border-bottom: 1px solid var(--border);
+						}
+						.data-table td {
+						padding: 15px 20px;
+						border-bottom: 1px solid var(--border);
+						font-size: 14px;
+						vertical-align: top;
+						}
+						.data-table tr:last-child td { border-bottom: none; }
+						.data-table tr:hover td { background: var(--bg-card-hover); }
+
+						/* Бейджи для типов */
+						.badge {
+						padding: 4px 8px;
+						border-radius: 6px;
+						font-size: 12px;
+						font-weight: 700;
+						letter-spacing: 0.5px;
+						}
+						.badge-cyan { background: var(--accent-cyan-bg); color: var(--accent-cyan); border: 1px solid rgba(0, 229, 255, 0.2); }
+						.badge-purple { background: rgba(192, 132, 252, 0.1); color: var(--code-keyword); border: 1px solid rgba(192, 132, 252, 0.2); }
+
+						/* Код */
+						code {
+						font-family: 'JetBrains Mono', monospace;
+						background: var(--code-bg);
+						padding: 4px 8px;
+						border-radius: 6px;
+						font-size: 13px;
+						color: var(--text-main);
+						border: 1px solid var(--border);
+						}
+						pre {
+						background: var(--code-bg);
+						padding: 20px;
+						border-radius: 12px;
+						overflow-x: auto;
+						border: 1px solid var(--border);
+						margin-top: 15px;
+						font-family: 'JetBrains Mono', monospace;
+						font-size: 13px;
+						line-height: 1.5;
+						}
+						pre code {
+						background: none;
+						padding: 0;
+						border: none;
+						}
+
+						/* Подсветка синтаксиса */
+						.kw { color: var(--code-keyword); }
+						.str { color: var(--code-string); }
+						.cls { color: var(--code-class); }
+						.cmt { color: var(--code-comment); font-style: italic; }
+
+						/* Адаптив */
+						@media (max-width: 900px) {
+						aside { display: none; }
+						main { margin-left: 0; padding: 20px; }
+						.search-box { width: 100%; }
+						.top-bar { flex-direction: column; gap: 15px; align-items: flex-start; }
+						}
+					</style>
+				</head>
+	<body>
+
+		<!-- Боковое меню -->
+		<aside>
+			<div class="logo">
+				Шпаргалка <span>WinForms</span>
+			</div>
+
+			<div class="nav-section">Оглавление</div>
+			<div class="nav-links" id="navLinks">
+				<a class="nav-item active" onclick="showSection('section-auth')">1. Форма авторизации</a>
+				<a class="nav-item" onclick="showSection('section-validation')">2. Валидация полей</a>
+				<a class="nav-item" onclick="showSection('section-captcha')">3. Капча-пазл</a>
+				<a class="nav-item" onclick="showSection('section-block')">4. Блокировка (3 попытки)</a>
+				<a class="nav-item" onclick="showSection('section-admin')">5. Админ-панель</a>
+				<a class="nav-item" onclick="showSection('section-db')">6. Работа с БД</a>
+			</div>
+		</aside>
+
+		<!-- Основной контент -->
+		<main>
+			<div class="top-bar">
+				<div class="search-box">
+					<span>🔍</span>
+					<input type="text" id="searchInput" placeholder="Быстрый поиск: Form, TextBox, Password..." oninput="filterMenu()">
+            </div>
+				<div class="top-actions">
+					<a href="index.html">← Вернуться на главную</a>
+				</div>
+			</div>
+
+			<!-- СЕКЦИЯ 1: Авторизация -->
+			<div id="section-auth" class="content-section active">
+				<div class="page-title">
+					<div class="num">1</div>
+					Основы WinForms: Форма авторизации
+				</div>
+
+				<div class="info-card">
+					<h2>Зачем это нужно?</h2>
+					<p>
+						В <strong>Модуле 4 (Разработка информационной системы)</strong> от вас требуется создать десктопное приложение с формой авторизации. Приложение должно проверять логин и пароль по базе данных, а также иметь защиту от подбора (капчу) и блокировку после 3 неудачных попыток.
+					</p>
+					<p>
+						<strong>Как это работает:</strong> WinForms (Windows Forms) — это графический интерфейс для программ на C#. Вы перетаскиваете элементы (кнопки, поля) из панели инструментов на форму, а затем пишете код, который реагирует на нажатия (события).
+					</p>
+				</div>
+
+				<h2 style="font-size: 20px; margin-bottom: 15px;">Основные элементы управления (Controls)</h2>
+				<table class="data-table">
+					<thead>
+						<tr>
+							<th>Элемент (Toolbox)</th>
+							<th>Имя в коде (Name)</th>
+							<th>Описание и применение</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>
+								<span class="badge badge-cyan">Form</span>
+							</td>
+							<td>
+								<code>frmLogin</code>
+							</td>
+							<td>
+								Само окно приложения. <strong>Важно:</strong> переименуйте свойство `Text` (заголовок) в "Авторизация", чтобы не было "Form1".
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<span class="badge badge-purple">TextBox</span>
+							</td>
+							<td>
+								<code>txtLogin</code>
+							</td>
+							<td>Поле для ввода логина. Рядом ставим `Label` с текстом "Логин".</td>
+						</tr>
+						<tr>
+							<td>
+								<span class="badge badge-purple">TextBox</span>
+							</td>
+							<td>
+								<code>txtPassword</code>
+							</td>
+							<td>
+								Поле для пароля. Свойство <code>PasswordChar = '*'</code>, чтобы скрыть символы.
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<span class="badge badge-cyan">Button</span>
+							</td>
+							<td>
+								<code>btnLogin</code>
+							</td>
+							<td>
+								Кнопка "Войти". Основное событие — <code>Click</code>.
+							</td>
+						</tr>
+						<tr>
+							<td>
+								<span class="badge badge-purple">PictureBox</span>
+							</td>
+							<td>
+								<code>picCaptcha</code>
+							</td>
+							<td>Блок для отображения картинки-пазла (капчи).</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+			<!-- СЕКЦИЯ 2: Валидация -->
+			<div id="section-validation" class="content-section">
+				<div class="page-title">
+					<div class="num">2</div>
+					Валидация полей и обработка ошибок
+				</div>
+				<div class="info-card">
+					<h2>Проверка пустых полей</h2>
+					<p>Согласно требованиям, поля «Логин» и «Пароль» должны быть обязательными. Если пользователь оставил их пустыми, нужно показать сообщение об ошибке.</p>
+					<pre>
+						<code>
+							<span class="kw">private void</span> btnLogin_Click(<span class="kw">object</span> sender, EventArgs e)
+							{
+							<span class="cmt">// Проверка на пустые поля</span>
+							<span class="kw">if</span> (<span class="kw">string</span>.IsNullOrWhiteSpace(txtLogin.Text) || <span class="kw">string</span>.IsNullOrWhiteSpace(txtPassword.Text))
+							{
+							MessageBox.Show(<span class="str">"Пожалуйста, заполните все поля!"</span>, <span class="str">"Ошибка"</span>, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+							<span class="kw">return</span>;
+							}
+							}
+						</code>
+					</pre>
+				</div>
+				<div class="info-card">
+					<h2>Правильные сообщения об ошибках</h2>
+					<p>
+						По заданию при неверных данных должна выводиться строка: <strong>"Вы ввели неверный логин или пароль. Пожалуйста проверьте ещё раз введенные данные"</strong>.
+					</p>
+					<p>
+						При успешном входе: <strong>"Вы успешно авторизовались"</strong>.
+					</p>
+					<pre>
+						<code>
+							<span class="cmt">// Неверный пароль</span>
+							MessageBox.Show(<span class="str">"Вы ввели неверный логин или пароль. Пожалуйста проверьте ещё раз введенные данные"</span>, <span class="str">"Ошибка авторизации"</span>, MessageBoxButtons.OK, MessageBoxIcon.Error);
+
+							<span class="cmt">// Успех</span>
+							MessageBox.Show(<span class="str">"Вы успешно авторизовались"</span>, <span class="str">"Успех"</span>, MessageBoxButtons.OK, MessageBoxIcon.Information);
+						</code>
+					</pre>
+				</div>
+			</div>
+
+			<!-- СЕКЦИЯ 3: Капча -->
+			<div id="section-captcha" class="content-section">
+				<div class="page-title">
+					<div class="num">3</div>
+					Капча-пазл (Drag-and-Drop)
+				</div>
+				<div class="info-card">
+					<h2>Как реализовать пазл?</h2>
+					<p>Задание требует интерактивную капчу, где нужно собрать исходное изображение из фрагментов. Метод сборки может быть произвольным. Обычно используется 9 фрагментов (сетка 3x3).</p>
+					<ul>
+						<li>
+							<strong>Разрезание:</strong> Используйте класс <code>Bitmap</code> и метод <code>Clone(Rectangle, PixelFormat)</code>, чтобы вырезать части.
+						</li>
+						<li>
+							<strong>Перемешивание:</strong> Случайно (Random) расставьте фрагменты по PictureBox'ам.
+						</li>
+						<li>
+							<strong>Drag-and-Drop:</strong> Обработайте события <code>MouseDown</code> (запомнить картинку), <code>DragEnter</code> (разрешить сброс) и <code>DragDrop</code> (поменять картинки местами).
+						</li>
+					</ul>
+				</div>
+				<div class="info-card">
+					<h2>Проверка правильности</h2>
+					<p>Когда пользователь нажал «Проверить», ваша программа должна убедиться, что каждая картинка находится в правильном PictureBox'е (согласно задуманному изначально порядку). Если нет — увеличивайте счетчик ошибок.</p>
+				</div>
+			</div>
+
+			<!-- СЕКЦИЯ 4: Блокировка -->
+			<div id="section-block" class="content-section">
+				<div class="page-title">
+					<div class="num">4</div>
+					Блокировка учетной записи
+				</div>
+				<div class="info-card">
+					<h2>Логика 3 попыток</h2>
+					<p>
+						Если пользователь ввел неверный пароль 3 раза подряд <strong>или</strong> не собрал пазл 3 раза подряд — аккаунт блокируется.
+					</p>
+					<p>
+						При повторной попытке входа нужно вывести сообщение: <strong>"Вы заблокированы. Обратитесь к администратору"</strong>.
+					</p>
+					<pre>
+						<code>
+							<span class="kw">if</span> (user.is_blocked) {
+							MessageBox.Show(<span class="str">"Вы заблокированы. Обратитесь к администратору"</span>, <span class="str">"Блокировка"</span>, MessageBoxButtons.OK, MessageBoxIcon.Stop);
+							<span class="kw">return</span>;
+							}
+						</code>
+					</pre>
+				</div>
+			</div>
+
+			<!-- СЕКЦИЯ 5: Админ-панель -->
+			<div id="section-admin" class="content-section">
+				<div class="page-title">
+					<div class="num">5</div>
+					Рабочий стол Администратора
+				</div>
+				<div class="info-card">
+					<h2>Функционал:</h2>
+					<ul>
+						<li>
+							<strong>Добавление пользователя:</strong> Проверка, есть ли уже такой логин в БД. Если есть — вывести ошибку "Пользователь с таким логином уже существует".
+						</li>
+						<li>
+							<strong>Снятие блокировки:</strong> Кнопка, которая устанавливает <code>is_blocked = FALSE</code> и <code>failed_attempts = 0</code> в базе данных.
+						</li>
+						<li>
+							<strong>Редактирование:</strong> Смена пароля или роли пользователя.
+						</li>
+					</ul>
+				</div>
+			</div>
+
+			<!-- СЕКЦИЯ 6: Работа с БД -->
+			<div id="section-db" class="content-section">
+				<div class="page-title">
+					<div class="num">6</div>
+					Работа с базой данных
+				</div>
+				<div class="info-card">
+					<h2>Строка подключения (Connection String)</h2>
+					<p>
+						Для подключения к базе данных используйте класс <code>SqlConnection</code> (для MS SQL) или <code>NpgsqlConnection</code> (для PostgreSQL).
+					</p>
+					<pre>
+						<code>
+							<span class="kw">string</span> connectionString = <span class="str">"Server=localhost;Database=ExamDB;User Id=sa;Password=YourPassword;"</span>;
+							<span class="kw">using</span> (SqlConnection conn = <span class="kw">new</span> SqlConnection(connectionString))
+							{
+							conn.Open();
+							<span class="cmt">// Выполнение запросов</span>
+							}
+						</code>
+					</pre>
+					<p>
+						<strong>Важно:</strong> Не пишите пароли прямо в коде, если это возможно. На экзамене допускается хардкод, но лучше использовать App.config.
+					</p>
+				</div>
+			</div>
+
+		</main>
+
+		<script>
+			// Функция переключения контентных секций
+			function showSection(sectionId) {
+			// 1. Скрываем все секции
+			const sections = document.querySelectorAll('.content-section');
+			sections.forEach(sec => sec.classList.remove('active'));
+
+			// 2. Показываем выбранную
+			document.getElementById(sectionId).classList.add('active');
+
+			// 3. Обновляем активный класс в меню
+			const navItems = document.querySelectorAll('.nav-item');
+			navItems.forEach(item => item.classList.remove('active'));
+
+			// Находим ссылку, которая вызывает эту функцию, и добавляем ей класс
+			// (перебираем все ссылки и ищем ту, у которой onclick содержит sectionId)
+			navItems.forEach(item => {
+			if(item.getAttribute('onclick').includes(sectionId)) {
+			item.classList.add('active');
+			}
+			});
+			}
+
+			// Функция поиска по меню
+			function filterMenu() {
+			const query = document.getElementById('searchInput').value.toLowerCase();
+			const navItems = document.querySelectorAll('.nav-item');
+
+			navItems.forEach(item => {
+			const text = item.textContent.toLowerCase();
+			if (text.includes(query)) {
+			item.style.display = 'block';
+			} else {
+			item.style.display = 'none';
+			}
+			});
+			}
+		</script>
+	</body>
+</html>

@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Тренажер — Проверь себя</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg-base: #030a16;
+    --bg-panel: #061225;
+    --text-main: #e2e8f0;
+    --text-muted: #8ba3c7;
+    --accent-cyan: #00f0ff;
+    --accent-blue: #3b82f6;
+    --accent-green: #10b981;
+    --accent-red: #ef4444;
+    --accent-glow: rgba(0, 240, 255, 0.15);
+    --glass-bg: rgba(13, 27, 54, 0.4);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --code-bg: #02060d;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background-color: var(--bg-base);
+    color: var(--text-main);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    background-image: 
+      radial-gradient(circle at 10% 20%, rgba(0, 240, 255, 0.05) 0%, transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(59, 130, 246, 0.05) 0%, transparent 40%);
+  }
+
+  /* --- Header --- */
+  header {
+    background: rgba(3, 10, 22, 0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--glass-border);
+    padding: 16px 24px;
+  }
+  .header-inner {
+    max-width: 900px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px;
+  }
+  .logo { font-size: 1.2rem; font-weight: 700; letter-spacing: 0.05em; color: var(--text-main); text-transform: uppercase; }
+  .logo span { color: var(--accent-cyan); text-shadow: 0 0 10px var(--accent-glow); }
+  
+  .site-nav {
+    display: flex; gap: 8px;
+    background: rgba(0,0,0,0.3);
+    padding: 4px; border-radius: 30px;
+    border: 1px solid var(--glass-border);
+  }
+  .site-nav a {
+    color: var(--text-muted); text-decoration: none;
+    padding: 8px 16px; border-radius: 20px;
+    font-size: 0.85rem; font-weight: 600;
+    transition: all 0.3s;
+  }
+  .site-nav a.active {
+    background: var(--accent-cyan); color: #000;
+    box-shadow: 0 0 15px var(--accent-glow);
+  }
+  .site-nav a:hover:not(.active) { color: var(--text-main); }
+
+  /* --- Main Layout --- */
+  .container {
+    max-width: 900px; margin: 40px auto; padding: 0 24px;
+    flex: 1; width: 100%;
+  }
+
+  .trainer-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 40px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    position: relative;
+    overflow: hidden;
+  }
+  .trainer-card::after {
+    content: ''; position: absolute; top: -50px; right: -50px;
+    width: 250px; height: 250px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,240,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* --- Welcome Screen --- */
+  .welcome-screen { text-align: center; position: relative; z-index: 1; }
+  .welcome-screen h1 { font-size: 2rem; color: #fff; margin-bottom: 12px; }
+  .welcome-screen p { color: var(--text-muted); margin-bottom: 30px; }
+  
+  .input-group { margin-bottom: 20px; text-align: left; }
+  .input-group label {
+    display: block; margin-bottom: 8px;
+    font-size: 0.85rem; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .input-group input {
+    width: 100%; padding: 14px 18px;
+    background: var(--code-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    color: var(--text-main); font-size: 1rem; font-family: inherit;
+    outline: none; transition: all 0.3s;
+  }
+  .input-group input:focus {
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 15px var(--accent-glow);
+  }
+
+  /* Прогресс */
+  .progress-bar {
+    width: 100%; height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px; margin-bottom: 30px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #0055ff, var(--accent-cyan));
+    border-radius: 10px;
+    transition: width 0.4s ease;
+  }
+
+  .question-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 20px; color: var(--text-muted); font-size: 0.85rem;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  
+  .question-text {
+    font-size: 1.15rem; font-weight: 600; color: #fff;
+    margin-bottom: 20px; line-height: 1.5;
+  }
+  .question-text code {
+    background: rgba(0, 240, 255, 0.1); padding: 4px 8px;
+    border-radius: 6px; font-family: 'JetBrains Mono', monospace;
+    color: var(--accent-cyan); font-size: 0.9em;
+  }
+  
+  .hint-text {
+    font-size: 0.85rem; color: var(--text-muted); 
+    margin-bottom: 20px; padding: 12px 16px;
+    background: rgba(59, 130, 246, 0.08);
+    border-left: 3px solid var(--accent-blue);
+    border-radius: 0 8px 8px 0;
+  }
+
+  /* Поле ввода SQL */
+  .sql-input-wrap { margin-bottom: 24px; }
+  .sql-input-wrap label {
+    display: block; margin-bottom: 8px;
+    font-size: 0.8rem; color: var(--accent-cyan);
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  #sqlInput {
+    width: 100%; min-height: 120px;
+    padding: 16px;
+    background: var(--code-bg);
+    border: 2px solid var(--glass-border);
+    border-radius: 12px;
+    color: var(--text-main);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.95rem;
+    resize: vertical;
+    outline: none;
+    transition: all 0.3s;
+    line-height: 1.6;
+  }
+  #sqlInput:focus {
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 15px var(--accent-glow);
+  }
+  #sqlInput:disabled { opacity: 0.6; cursor: not-allowed; background: rgba(0,0,0,0.5); }
+
+  /* Обратная связь */
+  .feedback {
+    margin-bottom: 20px; padding: 16px 20px;
+    border-radius: 12px; font-size: 0.95rem;
+    display: none; animation: fadeIn 0.3s ease;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct {
+    background: rgba(16, 185, 129, 0.15);
+    border-left: 3px solid var(--accent-green);
+    color: #6ee7b7;
+  }
+  .feedback.wrong {
+    background: rgba(239, 68, 68, 0.15);
+    border-left: 3px solid var(--accent-red);
+    color: #fca5a5;
+  }
+  .feedback strong { color: #fff; display: block; margin-bottom: 6px; }
+  .feedback .answer {
+    display: block; margin-top: 10px; padding: 10px 14px;
+    background: rgba(0,0,0,0.3); border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem; color: var(--accent-cyan);
+    white-space: pre-wrap;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  /* Кнопки */
+  .actions { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    padding: 14px 28px; border-radius: 30px;
+    font-family: inherit; font-size: 0.95rem; font-weight: 600;
+    cursor: pointer; transition: all 0.3s; border: none;
+  }
+  .btn-primary {
+    background: var(--accent-cyan); color: #000;
+    box-shadow: 0 0 15px var(--accent-glow);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 25px var(--accent-glow); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-outline {
+    background: transparent; color: var(--text-main);
+    border: 1px solid var(--glass-border);
+  }
+  .btn-outline:hover { border-color: var(--text-main); }
+
+  /* Результаты */
+  .result-screen { display: none; text-align: center; }
+  .result-screen h2 { font-size: 2rem; color: #fff; margin-bottom: 12px; }
+  .result-score { font-size: 4rem; font-weight: 700; color: var(--accent-cyan); margin: 20px 0; text-shadow: 0 0 30px var(--accent-glow); }
+  .result-screen p { color: var(--text-muted); margin-bottom: 30px; font-size: 1.05rem; }
+
+  /* Таблица лидеров */
+  .leaderboard { margin-top: 30px; text-align: left; }
+  .leaderboard h3 { font-size: 1.1rem; color: #fff; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+  .leaderboard h3 button {
+    background: none; border: none; color: var(--accent-red);
+    cursor: pointer; font-size: 0.8rem; text-decoration: underline;
+    font-family: inherit;
+  }
+  .lb-table {
+    width: 100%; border-collapse: collapse;
+    background: rgba(0,0,0,0.2);
+    border-radius: 12px; overflow: hidden;
+    font-size: 0.9rem;
+  }
+  .lb-table th {
+    background: rgba(13, 27, 54, 0.8); color: var(--accent-cyan);
+    padding: 12px 16px; text-align: left;
+    font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .lb-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .lb-table tr:last-child td { border-bottom: none; }
+  .lb-table tr:hover td { background: rgba(0, 240, 255, 0.03); }
+  .lb-rank { color: var(--accent-cyan); font-weight: 700; }
+  .lb-score { font-weight: 700; color: var(--accent-green); }
+  .lb-date { color: var(--text-muted); font-size: 0.8rem; }
+  .empty-lb { text-align: center; color: var(--text-muted); padding: 20px; font-style: italic; }
+
+  @media (max-width: 600px) {
+    .trainer-card { padding: 24px; }
+    .header-inner { flex-direction: column; }
+    .actions { flex-direction: column; }
+    .btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">SQL <span>Тренажер</span></div>
+    <div class="site-nav">
+      <a href="index.html"> Шпаргалка</a>
+      <a href="trainer.html" class="active">Тренажер</a>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="trainer-card">
+    
+    <!-- ЭКРАН 1: ПРИВЕТСТВИЕ И ВВОД ИМЕНИ -->
+    <div class="welcome-screen" id="welcomeScreen">
+      <h1>Добро пожаловать!</h1>
+      <p>Введите имя, и напишите 10 SQL-запросов. Тест проходится только один раз.</p>
+      
+      <div class="input-group">
+        <label>Фамилия</label>
+        <input type="text" id="firstName" placeholder="Например: Иванов" autocomplete="off">
+      </div>
+      <div class="input-group">
+        <label>Имя</label>
+        <input type="text" id="lastName" placeholder="Например: Иван" autocomplete="off">
+      </div>
+      
+      <div class="actions" style="justify-content:center; margin-top: 24px;">
+        <button class="btn btn-primary" onclick="startQuiz()">Начать тест →</button>
+      </div>
+      
+      <!-- Таблица лидеров на экране приветствия -->
+      <div class="leaderboard">
+        <h3>Таблица лидеров
+          <button onclick="clearLeaderboard()">Очистить историю</button>
+        </h3>
+        <div id="leaderboardHome"></div>
+      </div>
+    </div>
+
+    <!-- ЭКРАН 2: САМ ТЕСТ -->
+    <div id="quizScreen" style="display:none;">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      
+      <div class="question-header">
+        <span id="questionCounter">Вопрос 1 из 10</span>
+        <span id="studentName">—</span>
+      </div>
+      
+      <div class="question-text" id="questionText"></div>
+      <div class="hint-text" id="hintText"></div>
+      
+      <div class="sql-input-wrap">
+        <label>Ваш SQL-запрос:</label>
+        <textarea id="sqlInput" placeholder="SELECT * FROM ..." spellcheck="false"></textarea>
+      </div>
+      
+      <div class="feedback" id="feedback"></div>
+      
+      <div class="actions">
+        <button class="btn btn-outline" id="skipBtn" onclick="skipQuestion()">Пропустить</button>
+        <button class="btn btn-primary" id="actionBtn" onclick="handleAction()">Проверить</button>
+      </div>
+    </div>
+
+    <!-- ЭКРАН 3: РЕЗУЛЬТАТЫ -->
+    <div class="result-screen" id="resultScreen">
+      <h2>Тест завершен!</h2>
+      <div class="result-score" id="finalScore">0/10</div>
+      <p id="resultMessage"></p>
+      <!-- Кнопки "Пройти заново" больше нет, так как тест проходится один раз -->
+      
+      <div class="leaderboard">
+        <h3>Таблица лидеров</h3>
+        <div id="leaderboardResult"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ==========================================
+// БАЗА ВОПРОСОВ (10 задач)
+// ==========================================
+const questions = [
+  {
+    text: "Напишите запрос, который выберет <b>все столбцы</b> из таблицы <code>users</code>.",
+    hint: "Используйте SELECT и звёздочку *",
+    validAnswers: [
+      "select * from users",
+      "select * from users;"
+    ],
+    sampleAnswer: "SELECT * FROM users;"
+  },
+  {
+    text: "Выберите всех пользователей из таблицы <code>users</code>, у которых <code>age</code> больше 18.",
+    hint: "Добавьте WHERE age > 18",
+    validAnswers: [
+      "select * from users where age > 18",
+      "select * from users where age > 18;",
+      "select * from users where 18 < age",
+      "select * from users where 18 < age;"
+    ],
+    sampleAnswer: "SELECT * FROM users WHERE age > 18;"
+  },
+  {
+    text: "Выберите все данные из <code>products</code>, отсортировав их по <code>price</code> по убыванию.",
+    hint: "Используйте ORDER BY price DESC",
+    validAnswers: [
+      "select * from products order by price desc",
+      "select * from products order by price desc;"
+    ],
+    sampleAnswer: "SELECT * FROM products ORDER BY price DESC;"
+  },
+  {
+    text: "Получите <b>первые 5 записей</b> из таблицы <code>orders</code>.",
+    hint: "В PostgreSQL/MySQL — LIMIT, в Oracle/SQL Server — TOP или FETCH FIRST",
+    validAnswers: [
+      "select * from orders limit 5",
+      "select * from orders limit 5;",
+      "select top 5 * from orders",
+      "select top 5 * from orders;",
+      "select * from orders fetch first 5 rows only",
+      "select * from orders fetch first 5 rows only;"
+    ],
+    sampleAnswer: "SELECT * FROM orders LIMIT 5;"
+  },
+  {
+    text: "Добавьте нового пользователя в <code>users</code> с <code>id = 1</code> и <code>name = 'Иван'</code>.",
+    hint: "Используйте INSERT INTO ... VALUES (...)",
+    validAnswers: [
+      "insert into users (id, name) values (1, 'иван')",
+      "insert into users (id, name) values (1, 'иван');",
+      "insert into users values (1, 'иван')",
+      "insert into users values (1, 'иван');"
+    ],
+    sampleAnswer: "INSERT INTO users (id, name) VALUES (1, 'Иван');"
+  },
+  {
+    text: "Измените <code>name</code> на <code>'Пётр'</code> для пользователя с <code>id = 1</code> в таблице <code>users</code>.",
+    hint: "UPDATE users SET ... WHERE ...",
+    validAnswers: [
+      "update users set name = 'пётр' where id = 1",
+      "update users set name = 'пётр' where id = 1;",
+      "update users set name = 'петр' where id = 1",
+      "update users set name = 'петр' where id = 1;"
+    ],
+    sampleAnswer: "UPDATE users SET name = 'Пётр' WHERE id = 1;"
+  },
+  {
+    text: "Удалите пользователя с <code>id = 5</code> из таблицы <code>users</code>.",
+    hint: "DELETE FROM ... WHERE ...",
+    validAnswers: [
+      "delete from users where id = 5",
+      "delete from users where id = 5;"
+    ],
+    sampleAnswer: "DELETE FROM users WHERE id = 5;"
+  },
+  {
+    text: "Посчитайте <b>общее количество</b> пользователей в таблице <code>users</code>.",
+    hint: "Используйте COUNT(*)",
+    validAnswers: [
+      "select count(*) from users",
+      "select count(*) from users;",
+      "select count(1) from users",
+      "select count(1) from users;",
+      "select count(id) from users",
+      "select count(id) from users;"
+    ],
+    sampleAnswer: "SELECT COUNT(*) FROM users;"
+  },
+  {
+    text: "Выберите все заказы (<code>orders</code>) вместе с именем пользователя (<code>users.name</code>). Связь: <code>orders.user_id = users.id</code>.",
+    hint: "Используйте INNER JOIN (или просто JOIN)",
+    validAnswers: [
+      "select orders.*, users.name from orders join users on orders.user_id = users.id",
+      "select orders.*, users.name from orders join users on orders.user_id = users.id;",
+      "select orders.*, users.name from orders inner join users on orders.user_id = users.id",
+      "select orders.*, users.name from orders inner join users on orders.user_id = users.id;"
+    ],
+    sampleAnswer: "SELECT orders.*, users.name FROM orders INNER JOIN users ON orders.user_id = users.id;"
+  },
+  {
+    text: "Посчитайте количество заказов для каждого пользователя: выведите <code>user_id</code> и <code>count</code> из таблицы <code>orders</code>.",
+    hint: "SELECT user_id, COUNT(*) FROM ... GROUP BY user_id",
+    validAnswers: [
+      "select user_id, count(*) from orders group by user_id",
+      "select user_id, count(*) from orders group by user_id;",
+      "select user_id, count(*) as count from orders group by user_id",
+      "select user_id, count(*) as count from orders group by user_id;",
+      "select user_id, count(1) from orders group by user_id",
+      "select user_id, count(1) from orders group by user_id;"
+    ],
+    sampleAnswer: "SELECT user_id, COUNT(*) FROM orders GROUP BY user_id;"
+  }
+];
+
+// ==========================================
+// СОСТОЯНИЕ
+// ==========================================
+let currentQuestionIndex = 0;
+let score = 0;
+let answered = false;
+let studentName = "";
+let isTestFinished = false; // Флаг: тест уже пройден
+
+// ==========================================
+// LOCALSTORAGE
+// ==========================================
+const LB_KEY = 'sql_trainer_leaderboard';
+const FINISHED_KEY = 'sql_trainer_finished'; // Флаг, что пользователь уже проходил
+
+function getLeaderboard() {
+  try { return JSON.parse(localStorage.getItem(LB_KEY)) || []; } 
+  catch { return []; }
+}
+
+function saveResult(name, score, total) {
+  const lb = getLeaderboard();
+  lb.push({
+    name: name,
+    score: score,
+    total: total,
+    date: new Date().toLocaleString('ru-RU')
+  });
+  lb.sort((a, b) => b.score - a.score || new Date(b.date) - new Date(a.date));
+  localStorage.setItem(LB_KEY, JSON.stringify(lb));
+  // Ставим флаг, что тест пройден
+  localStorage.setItem(FINISHED_KEY, 'true');
+}
+
+function renderLeaderboard(containerId) {
+  const container = document.getElementById(containerId);
+  const lb = getLeaderboard();
+  
+  if (lb.length === 0) {
+    container.innerHTML = '<div class="empty-lb">Пока нет результатов. Станьте первым!</div>';
+    return;
+  }
+  
+  let html = '<table class="lb-table"><thead><tr><th>#</th><th>Имя</th><th>Результат</th><th>Дата</th></tr></thead><tbody>';
+  lb.slice(0, 10).forEach((row, i) => {
+    html += `<tr>
+      <td class="lb-rank">${i + 1}</td>
+      <td>${escapeHtml(row.name)}</td>
+      <td class="lb-score">${row.score}/${row.total}</td>
+      <td class="lb-date">${row.date}</td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  container.innerHTML = html;
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function clearLeaderboard() {
+  if (confirm('Удалить всю историю результатов и разрешить повторное прохождение?')) {
+    localStorage.removeItem(LB_KEY);
+    localStorage.removeItem(FINISHED_KEY);
+    renderLeaderboard('leaderboardHome');
+    renderLeaderboard('leaderboardResult');
+    // Перезагружаем страницу, чтобы разблокировать кнопку старта
+    location.reload();
+  }
+}
+
+// ==========================================
+// ЛОГИКА ТЕСТА
+// ==========================================
+function startQuiz() {
+  const lastNameInput = document.getElementById('lastName').value.trim();
+  const firstNameInput = document.getElementById('firstName').value.trim();
+  
+  if (!lastNameInput || !firstNameInput) {
+    alert('Пожалуйста, заполните имя и фамилию.');
+    return;
+  }
+  
+  studentName = `${lastNameInput} ${firstNameInput}`;
+  document.getElementById('studentName').textContent = studentName;
+  document.getElementById('welcomeScreen').style.display = 'none';
+  document.getElementById('quizScreen').style.display = 'block';
+  loadQuestion();
+}
+
+function loadQuestion() {
+  answered = false;
+  const q = questions[currentQuestionIndex];
+  
+  document.getElementById('questionCounter').textContent = 
+    `Вопрос ${currentQuestionIndex + 1} из ${questions.length}`;
+  document.getElementById('questionText').innerHTML = q.text;
+  document.getElementById('hintText').innerHTML = `<b>Подсказка:</b> ${q.hint}`;
+  document.getElementById('progressFill').style.width = 
+    `${(currentQuestionIndex / questions.length) * 100}%`;
+  
+  const input = document.getElementById('sqlInput');
+  input.value = '';
+  input.disabled = false;
+  input.focus();
+  
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('skipBtn').style.display = 'inline-block';
+  
+  const btn = document.getElementById('actionBtn');
+  btn.textContent = 'Проверить';
+  btn.disabled = false;
+}
+
+// Нормализация: убираем лишние пробелы, точки с запятой, приводим к нижнему регистру
+function normalizeSQL(sql) {
+  return sql
+    .toLowerCase()
+    .replace(/;/g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([(),=<>])\s*/g, '$1')
+    .trim();
+}
+
+function handleAction() {
+  if (!answered) {
+    checkAnswer();
+  } else {
+    nextQuestion();
+  }
+}
+
+function checkAnswer() {
+  const input = document.getElementById('sqlInput');
+  const userAnswer = normalizeSQL(input.value);
+  
+  if (!userAnswer) {
+    alert('Введите SQL-запрос.');
+    return;
+  }
+  
+  const q = questions[currentQuestionIndex];
+  const normalizedValid = q.validAnswers.map(normalizeSQL);
+  const isCorrect = normalizedValid.includes(userAnswer);
+  
+  const feedback = document.getElementById('feedback');
+  
+  if (isCorrect) {
+    score++;
+    feedback.className = 'feedback show correct';
+    feedback.innerHTML = `<strong>✅ Правильно!</strong> Отличная работа.`;
+  } else {
+    feedback.className = 'feedback show wrong';
+    feedback.innerHTML = `<strong>❌ Ошибка</strong> Ваш ответ неверный. Правильный вариант:
+      <span class="answer">${escapeHtml(q.sampleAnswer)}</span>`;
+  }
+  
+  answered = true;
+  input.disabled = true;
+  document.getElementById('skipBtn').style.display = 'none';
+  
+  // Меняем кнопку на "Далее"
+  const btn = document.getElementById('actionBtn');
+  btn.textContent = currentQuestionIndex === questions.length - 1 ? 'Завершить' : 'Далее →';
+}
+
+function skipQuestion() {
+  const q = questions[currentQuestionIndex];
+  const feedback = document.getElementById('feedback');
+  feedback.className = 'feedback show wrong';
+  feedback.innerHTML = `<strong>⏭ Пропущено</strong> Правильный ответ:
+    <span class="answer">${escapeHtml(q.sampleAnswer)}</span>`;
+  
+  answered = true;
+  document.getElementById('sqlInput').disabled = true;
+  document.getElementById('skipBtn').style.display = 'none';
+  
+  const btn = document.getElementById('actionBtn');
+  btn.textContent = currentQuestionIndex === questions.length - 1 ? 'Завершить' : 'Далее →';
+}
+
+function nextQuestion() {
+  currentQuestionIndex++;
+  if (currentQuestionIndex < questions.length) {
+    loadQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById('quizScreen').style.display = 'none';
+  document.getElementById('resultScreen').style.display = 'block';
+  document.getElementById('progressFill').style.width = '100%';
+  
+  document.getElementById('finalScore').textContent = `${score}/${questions.length}`;
+  
+  const percent = (score / questions.length) * 100;
+  const msg = document.getElementById('resultMessage');
+  if (percent === 100) msg.textContent = "Идеально! Вы настоящий эксперт SQL!";
+  else if (percent >= 70) msg.textContent = "Отличный результат! Осталось закрепить пару тем.";
+  else if (percent >= 40) msg.textContent = "Неплохо! Стоит повторить шпаргалку.";
+  else msg.textContent = "Нужно подтянуть теорию. Откройте шпаргалку и попробуйте снова.";
+  
+  // Сохраняем результат (и ставим флаг, что тест пройден)
+  saveResult(studentName, score, questions.length);
+  
+  // Показываем лидеров
+  renderLeaderboard('leaderboardResult');
+}
+
+// ==========================================
+// ИНИЦИАЛИЗАЦИЯ
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+  renderLeaderboard('leaderboardHome');
+  
+  // Проверяем: если тест уже пройден  ПК, блокируем вход
+  const isFinished = localStorage.getItem(FINISHED_KEY);
+  if (isFinished === 'true') {
+    document.getElementById('welcomeScreen').innerHTML = `
+      <h1>Вы уже проходили тест!</h1>
+      <p style="margin-bottom: 20px;">тест можно пройти только один раз.<br>Чтобы пройти заново, очистите историю ниже.</p>
+      <div class="actions" style="justify-content:center; margin-bottom: 30px;">
+        <button class="btn btn-outline" onclick="clearLeaderboard()">🔄 Очистить историю и пройти снова</button>
+      </div>
+      <div class="leaderboard">
+        <h3>Таблица лидеров</h3>
+        <div id="leaderboardHome"></div>
+      </div>
+    `;
+    renderLeaderboard('leaderboardHome'); // Перерисовываем после замены HTML
+  }
+  
+  // Enter = проверить/далее
+  document.getElementById('sqlInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleAction();
+    }
+  });
+});
+</script>
+</body>
+</html>
